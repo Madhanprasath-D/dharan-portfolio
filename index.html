@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dharan Prasath D · Game Designer &amp; 3D Artist</title>
+  <meta name="description" content="Portfolio of Dharan Prasath D, game designer and 3D artist. Walk a hand-built 3D village to explore Unreal Engine environments, cinematics and product visualization." />
+  <meta name="theme-color" content="#17120e" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- link preview (WhatsApp, LinkedIn, email, Slack) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dharan Prasath D · Game Designer &amp; 3D Artist" />
+  <meta property="og:description" content="Walk a hand-built 3D village to explore my Unreal Engine environments, cinematics and 3D work." />
+  <meta property="og:image" content="og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- intro loader -->
+  <div id="loader" aria-live="polite">
+    <div class="loader-sky" aria-hidden="true"><div class="stars"></div><div class="moon"></div><div class="fireflies"></div></div>
+    <div class="loader-inner">
+      <p class="loader-kicker">Welcome to the portfolio of</p>
+      <h1 class="loader-name" data-name></h1>
+      <p class="loader-role" data-role></p>
+      <div class="loader-scene">
+        <div class="loader-glow" aria-hidden="true"></div>
+        <svg id="loader-art" viewBox="0 0 640 110" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></svg>
+      </div>
+      <div class="loader-progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="loader-bar"></span></div>
+      <p class="loader-count"><span id="loader-status">Lighting up the village</span> · <span id="lit">0</span> of 8</p>
+      <button class="loader-enter" id="loader-enter" type="button" hidden>Enter the village <span aria-hidden="true">→</span></button>
+      <p class="loader-hint" id="loader-hint" hidden>Walk the village and click a house to explore my work</p>
+    </div>
+  </div>
+
+  <!-- village -->
+  <div id="village"></div>
+
+  <header class="hud">
+    <a class="brand pill" href="#/" data-home>
+      <span class="avatar" data-initial></span>
+      <span data-name></span>
+    </a>
+    <nav class="nav pill" aria-label="Main">
+      <div class="dropdown">
+        <button class="nav-btn" id="work-btn" aria-expanded="false">Work <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
+        <div class="menu" id="work-menu"></div>
+      </div>
+      <button class="nav-btn" data-go="about">About</button>
+      <button class="nav-btn" data-go="process">Process</button>
+      <button class="nav-btn" data-go="services">Services</button>
+      <button class="nav-btn" data-go="contact">Contact</button>
+    </nav>
+    <button class="icon-btn pill" id="theme-btn" aria-label="Switch to night">
+      <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </header>
+
+  <div class="zoom pill-col">
+    <button id="zoom-in" aria-label="Zoom in">+</button>
+    <button id="zoom-out" aria-label="Zoom out">−</button>
+    <button id="zoom-home" aria-label="Whole village"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+  </div>
+
+  <div class="status" id="status" hidden><span class="dots"><i></i><i></i><i></i></span><span id="status-text"></span></div>
+  <p class="hint" id="hint">Drag to explore · Scroll to zoom · Click a house</p>
+
+  <aside class="panel" id="panel" aria-hidden="true">
+    <button class="close" id="panel-close" aria-label="Close">×</button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <!-- pages (project, work index, about) -->
+  <main id="page" hidden></main>
+
+  <script type="module" src="js/app.js?v=26"></script>
+</body>
+</html>
