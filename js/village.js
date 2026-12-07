@@ -925,7 +925,9 @@ export function createVillage(container, sites, hooks = {}) {
     walkSpeed = THREE.MathUtils.clamp(polyLen([walker.position, ...route]) / 5.5, 4.5, 12);
     walkTarget = s;
     hooks.onWalkStart?.(s);
-    focus(s);
+    hooks.onHover?.(null);
+    tween = null;
+    follow = { dist: camera.position.distanceTo(controls.target) };
   }
 
   // ── camera moves ────────────────────────────────────────────
@@ -934,11 +936,12 @@ export function createVillage(container, sites, hooks = {}) {
     const d = (dir || camera.position.clone().sub(controls.target)).normalize();
     tween = { t: 0, dur, fromT: controls.target.clone(), toT: target.clone(), fromP: camera.position.clone(), toP: target.clone().addScaledVector(d, dist) };
   }
-  controls.addEventListener('start', () => { tween = null; endGreeting(false); });
-  function focus(s) {
+  let follow = null;   // camera trails the walking character
+  controls.addEventListener('start', () => { tween = null; follow = null; endGreeting(false); });
+  function focus(s, dur = 2.0) {
     const t = s.pos.clone().setY(0.8);
     if (!mobile) t.x += 3.4; else t.z += 2.6;
-    flyTo(t, mobile ? 26 : 19, 2.0, HOME_DIR.clone());
+    flyTo(t, mobile ? 26 : 19, dur, HOME_DIR.clone());
   }
   const home = () => flyTo(HOME_TARGET.clone(), HOME_DIST, 1.6, HOME_DIR.clone());
   const zoom = (f) => {
@@ -1076,6 +1079,14 @@ export function createVillage(container, sites, hooks = {}) {
       camera.position.lerpVectors(tween.fromP, tween.toP, k);
       if (tween.t >= 1) tween = null;
     }
+    if (follow) {
+      const ease1 = (rate) => 1 - Math.exp(-dt * rate);
+      follow.dist += ((mobile ? 24 : 17) - follow.dist) * ease1(2.2);
+      const goal = walker.position.clone().setY(0.8);
+      if (route.length) goal.lerp(route[0].clone().setY(0.8), 0.15);     // look slightly ahead
+      controls.target.lerp(goal, ease1(3.2));
+      camera.position.copy(controls.target).addScaledVector(HOME_DIR, follow.dist);
+    }
     controls.update();
 
     if (nightT !== nightGoal) {
@@ -1104,6 +1115,8 @@ export function createVillage(container, sites, hooks = {}) {
         heroBody.position.y = 0; heroBody.rotation.set(0, 0, 0);
         const face = s.pos.clone().sub(walker.position);
         walker.rotation.y = Math.atan2(face.x, face.z);
+        follow = null;
+        focus(s, 1.2);
         hooks.onArrive?.(s);
       }
     } else {
@@ -1179,6 +1192,6 @@ export function createVillage(container, sites, hooks = {}) {
   frame();
 
   const closeUp = (id, dist = 8, dir = [0.35, 0.9, 1]) => { const s = typeof id === 'object' ? { pos: V(id.x, id.z), facing: V(0, 1) } : id === 'walker' ? { pos: walker.position } : id === 'airship' ? { pos: airship.root.position } : sites.find((x) => x.id === id); tween = null; controls.target.copy(s.pos); if (id !== 'airship') controls.target.setY(id === 'walker' ? 0.8 : 1.2); camera.position.copy(controls.target).addScaledVector(HOME_DIR.clone().set(...(dir === 'front' ? [s.facing.x, 0.75, s.facing.z] : dir)).normalize(), dist); controls.update(); renderer.render(scene, camera); };
-  const debug = () => ({ edges, nodes, footOf, pathBetween, aroundWell, PLAZA });
+  const debug = () => ({ edges, nodes, footOf, pathBetween, aroundWell, PLAZA, walker, camera, controls, isWalking: () => route.length > 0 });
   return { greet: startGreeting, debug, closeUp, goTo, home, zoom, setNight, setActive, start, stop, focus: (id) => focus(sites.find((s) => s.id === id)) };
 }

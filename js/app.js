@@ -102,7 +102,7 @@ const statusEl = $('#status');
 
 async function initVillage() {
   try {
-    const { createVillage } = await import('./village.js?v=25');
+    const { createVillage } = await import('./village.js?v=27');
     village = createVillage($('#village'), sites, {
       onPick: (id) => openSite(id),
       onHover: (id) => cursor?.house(!!id),
