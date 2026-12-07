@@ -851,7 +851,7 @@ export function createVillage(container, sites, hooks = {}) {
   const bubble = document.createElement('div');
   bubble.className = 'speech';
   bubble.setAttribute('role', 'status');
-  bubble.innerHTML = '<b>Hi! <span class="wave" aria-hidden="true">👋</span></b><small>Welcome to my village</small>';
+  bubble.innerHTML = '<b>Hi! <span class="wave" aria-hidden="true">👋</span></b><small>Welcome to my portfolio<br>Visit the houses</small>';
   container.appendChild(bubble);
   let greet = null;
   function startGreeting() {

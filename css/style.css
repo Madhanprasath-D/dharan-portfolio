@@ -335,3 +335,5 @@ html.cursor-native .cursor-dot, html.cursor-native .cursor-ring { opacity: 0 !im
 @media (min-width: 761px) and (max-width: 1100px) { .panel { width: 360px; } body.panel-open .pill-col { right: 396px; } }
 
 .hud { z-index: 12; }
+
+.speech small { text-align: center; line-height: 1.35; }
