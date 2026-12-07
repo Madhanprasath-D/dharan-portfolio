@@ -448,12 +448,12 @@ export function createVillage(container, sites, hooks = {}) {
     : nodes[i].pos.clone().addScaledVector(nodes[i].facing, 2.2);
   const deg = nodes.map((_, i) => edgeList.filter((e) => e.includes(i)).length);
   const extra = [];
-  for (let i = 1; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+  for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
     const d = nodes[i].pos.distanceTo(nodes[j].pos);
-    if (d < 13.5 && !edgeList.some((e) => e.includes(i) && e.includes(j))) extra.push([i, j, d]);
+    if (d < (i === 0 ? 19 : 14.5) && !edgeList.some((e) => e.includes(i) && e.includes(j))) extra.push([i, j, d]);
   }
   extra.sort((a, b) => a[2] - b[2]);
-  for (const [i, j] of extra) { if (edgeList.length >= nodes.length + 3) break; if (deg[i] < 3 && deg[j] < 3) { edgeList.push([i, j]); deg[i]++; deg[j]++; } }
+  for (const [i, j] of extra) { if (edgeList.length >= nodes.length + 6) break; if ((i === 0 ? deg[i] < 9 : deg[i] < 3) && deg[j] < 3) { edgeList.push([i, j]); deg[i]++; deg[j]++; } }
 
   // ── path routing on a grid (A*) that blocks every house footprint ──
   // footprint radius per house type, props included (parked rover, water tower, hay...)
@@ -552,10 +552,41 @@ export function createVillage(container, sites, hooks = {}) {
   });
   edgeList.slice(nodes.length - 1).forEach(([i, j], n) => {   // optional loops: keep only if they are real shortcuts
     const pts = routeEdge(i, j, 50 + n);
-    if (!pts || polyLen(pts) > 1.7 * nodes[i].pos.distanceTo(nodes[j].pos)) return;
+    if (!pts || polyLen(pts) > 1.6 * nodes[i].pos.distanceTo(nodes[j].pos)) return;
     markPath(pts);
     edges.push({ a: i, b: j, pts, len: polyLen(pts) });
   });
+
+  // add shortcut paths where the network forces a big detour between nearby houses
+  {
+    const graphDist = (from) => {
+      const dist = nodes.map(() => Infinity), done = new Set(); dist[from] = 0;
+      for (;;) {
+        let u = -1;
+        for (let i = 0; i < nodes.length; i++) if (!done.has(i) && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+        if (u < 0) break; done.add(u);
+        edges.forEach((e) => { if (e.a !== u && e.b !== u) return; const v = e.a === u ? e.b : e.a; if (dist[u] + e.len < dist[v]) dist[v] = dist[u] + e.len; });
+      }
+      return dist;
+    };
+    for (let added = 0, tries = 0; added < 6 && tries < 12; tries++) {
+      let best = null;
+      for (let i = 0; i < nodes.length; i++) {
+        const gd = graphDist(i);
+        for (let j = i + 1; j < nodes.length; j++) {
+          const straight = nodes[i].pos.distanceTo(nodes[j].pos);
+          if (straight > 22 || edges.some((e) => (e.a === i && e.b === j) || (e.a === j && e.b === i))) continue;
+          const ratio = gd[j] / straight;
+          if (ratio > 2.2 && (!best || ratio > best.ratio)) best = { i, j, ratio, gd: gd[j] };
+        }
+      }
+      if (!best) break;
+      const pts = routeEdge(best.i, best.j, 90 + tries);
+      if (pts && polyLen(pts) < best.gd * 0.6) { markPath(pts); edges.push({ a: best.i, b: best.j, pts, len: polyLen(pts) }); added++; }
+      else edges.push({ a: best.i, b: best.j, pts: null, len: Infinity, skip: true });   // remember the failed pair
+    }
+    for (let k = edges.length - 1; k >= 0; k--) if (edges[k].skip) edges.splice(k, 1);
+  }
 
   // spatial hash of path points for fast "is this near a path?" tests
   const pathHash = new Map(), cell = 4;
@@ -882,7 +913,15 @@ export function createVillage(container, sites, hooks = {}) {
     }
     const chain = [];
     for (let v = to; v !== from && prev[v] != null;) { const e = edges[prev[v]], u = e.a === v ? e.b : e.a; chain.unshift({ e, from: u }); v = u; }
-    return chain.flatMap(({ e, from: f }) => (f === e.a ? e.pts : [...e.pts].reverse()).map((p) => p.clone()));
+    const segs = chain.map(({ e, from: f }) => ({ pts: (f === e.a ? e.pts : [...e.pts].reverse()).map((p) => p.clone()), via: f === e.a ? e.b : e.a }));
+    for (let k = 0; k < segs.length - 1; k++) {
+      const n = segs[k].via;
+      if (n === 0) continue;                     // the plaza is a real crossroads
+      const door = nodes[n].door;                // another house we only pass by
+      while (segs[k].pts.length > 2 && segs[k].pts[segs[k].pts.length - 1].distanceTo(door) < 2.6) segs[k].pts.pop();
+      while (segs[k + 1].pts.length > 2 && segs[k + 1].pts[0].distanceTo(door) < 2.6) segs[k + 1].pts.shift();
+    }
+    return segs.flatMap((sg) => sg.pts);
   }
   // never cut across the plaza's well: walk around it on the plaza ring
   function aroundWell(pts) {
